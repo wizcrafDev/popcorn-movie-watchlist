@@ -1,16 +1,40 @@
-# React + Vite
+# POPCORN
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Discover. Save. Watch.** A movie discovery and watchlist web application built with React and Tailwind CSS, powered by the OMDb API and persisted in browser `localStorage`.
 
-Currently, two official plugins are available:
+![POPCORN Dashboard](./src/assets/dashboard.png)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Overview
 
-## React Compiler
+POPCORN lets users search for movies, handle empty or unmatched searches gracefully, and curate a personal watchlist that stays saved across page refreshes. Search results and saved watchlist items are managed separately in state so search errors or empty queries never wipe out a user's saved movies.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Features
 
-## Expanding the ESLint configuration
+- **Movie Search & Discovery:** Search movies via the OMDb API with loading states, empty-query validation, and clear error feedback (such as `"Movie not found!"` or request failures).
+- **Watchlist Management:** Add movies to a dedicated watchlist view, toggle watched status (`Mark Watched` / `Unwatch`), and remove titles from the watchlist.
+- **Independent State & Persistence:** Saved watchlist movies (including watched status) persist in `localStorage` without being overwritten when search results reset or fail.
+- **Custom Theme Tokens:** Defined palette variables (`--color-accent`, `--color-surface`, `--color-raised`, `--color-background`, `--color-text`, `--color-muted`, `--color-border`, `--color-success`, `--color-error`) paired with Tailwind CSS utilities and `DM Sans` typography.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Tech Stack
+
+- **Frontend:** React, JSX
+- **Styling:** Tailwind CSS, custom CSS theme variables, DM Sans
+- **API:** OMDb API
+- **Persistence:** Browser `localStorage`
+
+## Project Structure
+
+```text
+popcorn/
+├── assets/
+│   └── dashboard.png      # Dashboard screenshot used in documentation
+├── public/
+├── src/
+│   ├── App.jsx            # Main application, search & watchlist logic, UI
+│   ├── index.css          # Theme variables, Tailwind import, base styles
+│   └── main.jsx           # Application entry point
+├── .env                   # Local environment variables (gitignored)
+├── .gitignore
+├── package.json
+└── README.md
+```
