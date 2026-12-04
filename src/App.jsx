@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { searchMovies, getMovieDetails } from "./services/movieService";
+import popcornIcon from "./assets/popcornIcon.webp";
 
 function App() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -112,6 +113,8 @@ function App() {
             POPCORN<span className="text-white">.</span>
           </h1>
           <p className="mt-1 text-xs text-[#9AA4B2]">Discover. Save. Watch.</p>
+
+          <img src={popcornIcon.webp} alt="logoimg" />
         </div>
 
         {/* NAVIGATION */}
@@ -345,6 +348,15 @@ function App() {
                       }`}
                     >
                       {movie.watched ? "Mark as Unwatched" : "Mark as Watched"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveFromWatchlist(movie.imdbID)}
+                      aria-label={`Remove ${movie.Title} from watchlist`}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-raised px-3 py-1.5 text-xs font-semibold text-muted transition hover:border-error/60 hover:bg-error/15 hover:text-error active:scale-[0.98]"
+                    >
+                      <span aria-hidden="true">×</span>
+                      <span>Remove</span>
                     </button>
                   </div>
                 ))}
