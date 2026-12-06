@@ -1,9 +1,25 @@
 import { useState, useEffect } from "react";
 import { searchMovies, getMovieDetails } from "./services/movieService";
+
 import popcornIcon from "./assets/popcornIcon.webp";
+import {
+  LuCompass,
+  LuBookmark,
+  LuSearch,
+  LuFilm,
+  LuPlus,
+  LuStar,
+  LuCircleCheck,
+  LuClock,
+  LuTrash2,
+  LuArrowLeft,
+  LuMenu,
+  LuX,
+} from "react-icons/lu";
 
 function App() {
   const [searchTerm, setSearchTerm] = useState("");
+
   const [movies, setMovies] = useState([]);
   const [selectedMovie, setSelectedMovie] = useState(null);
   const [detailsIsLoading, setDetailsIsLoading] = useState(false);
@@ -76,9 +92,39 @@ function App() {
       setError("");
       setMovies([]);
 
+      // First, search for movies
       const results = await searchMovies(query);
 
-      setMovies(results.Search || []);
+      if (!results.Search || results.Search.length === 0) {
+        setMovies([]);
+        setError("No movies found. Try another title.");
+        return;
+      }
+
+      // Then retrieve the genre and rating for each movie
+      const detailedMovies = await Promise.all(
+        results.Search.map(async (movie) => {
+          try {
+            const details = await getMovieDetails(movie.imdbID);
+
+            return {
+              ...movie,
+              Genre: details.Genre,
+              imdbRating: details.imdbRating,
+            };
+          } catch (error) {
+            console.error(`Could not load details for ${movie.Title}:`, error);
+
+            return {
+              ...movie,
+              Genre: "Genre unavailable",
+              imdbRating: "N/A",
+            };
+          }
+        }),
+      );
+
+      setMovies(detailedMovies);
     } catch (error) {
       setMovies([]);
       setError(error.message);
@@ -86,7 +132,6 @@ function App() {
       setLoading(false);
     }
   }
-
   async function handleMovieSelect(imdbID) {
     try {
       setDetailsIsLoading(true);
@@ -108,13 +153,18 @@ function App() {
       {/* SIDEBAR */}
       <aside className="fixed left-0 top-0 hidden h-screen w-[220px] border-r border-[#29313A] bg-[#14181E] p-6 md:flex md:flex-col">
         {/* LOGO */}
-        <div className="mb-12">
-          <h1 className="text-2xl font-extrabold tracking-wide text-[#FFC857]">
-            POPCORN<span className="text-white">.</span>
-          </h1>
-          <p className="mt-1 text-xs text-[#9AA4B2]">Discover. Save. Watch.</p>
-
-          <img src={popcornIcon.webp} alt="logoimg" />
+        <div className="flex">
+          <div className="mb-12 ">
+            <h1 className="text-2xl font-extrabold tracking-wide text-[#FFC857]">
+              POP<span className="text-white">CORN.</span>
+            </h1>
+            <p className="mt-1 text-xs text-[#9AA4B2]">
+              Discover. Save. Watch.
+            </p>
+          </div>
+          <div>
+            <img src={popcornIcon} alt="logoimg" />
+          </div>
         </div>
 
         {/* NAVIGATION */}
@@ -128,7 +178,7 @@ function App() {
                 : "text-[#0AA4B2] hover:bg-[#1B2129] hover:text-white"
             }`}
           >
-            <span>⌂</span>
+            <LuCompass size={20} />
             Discover
           </button>
 
@@ -141,7 +191,7 @@ function App() {
             }`}
           >
             <span className="flex items-center gap-3">
-              <span>♡</span>
+              <LuBookmark size={20} />
               My Watchlist
             </span>
             <span
@@ -196,8 +246,9 @@ function App() {
             </div>
 
             {/* SEARCH BAR */}
+
             <div className="mb-10 flex max-w-2xl items-center gap-3 rounded-xl border border-[#29313A] bg-[#14181E] px-4 py-3">
-              <span className="text-[#9AA4B2]">⌕</span>
+              <LuSearch className="text-muted" size={20} />
 
               <input
                 type="text"
@@ -244,43 +295,64 @@ function App() {
                 {movies.map((movie) => (
                   <div
                     key={movie.imdbID}
-                    className="overflow-hidden rounded-xl border border-[#29313A] bg-[#14181E] transition hover:-translate-y-1"
+                    onClick={() => handleMovieSelect(movie.imdbID)}
+                    className="group cursor-pointer overflow-hidden rounded-xl bg-[#14181E] transition duration-300 hover:-translate-y-1 hover:bg-[#1B2129] hover:shadow-xl"
                   >
-                    <div className="aspect-[2/3] overflow-hidden bg-[#1B2129]">
-                      {movie.Poster !== "N/A" ? (
+                    {/* Movie Poster */}
+                    <div className="relative">
+                      {movie.Poster && movie.Poster !== "N/A" ? (
                         <img
                           src={movie.Poster}
                           alt={`${movie.Title} poster`}
-                          className="h-full w-full object-cover"
+                          className="aspect-[2/3] w-full object-cover"
                         />
                       ) : (
-                        <div className="flex h-full items-center justify-center text-4xl">
-                          🎬
+                        <div className="flex aspect-[2/3] items-center justify-center bg-[#1B2129]">
+                          <LuFilm size={40} className="text-[#9AA4B2]" />
                         </div>
                       )}
+
+                      {/* IMDb Rating */}
+                      <div className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-[#0B0D10]/90 px-3 py-1.5">
+                        <LuStar size={14} className="text-[#FFC857]" />
+
+                        <span className="text-xs font-bold text-white">
+                          {movie.imdbRating && movie.imdbRating !== "N/A"
+                            ? movie.imdbRating
+                            : "N/A"}
+                        </span>
+                      </div>
                     </div>
 
+                    {/* Movie Information */}
                     <div className="p-3">
-                      <h3 className="truncate font-semibold text-[#F4F5F7]">
+                      <h3 className="truncate text-base font-bold text-[#F4F5F7] group-hover:text-[#FFC857]">
                         {movie.Title}
                       </h3>
 
-                      <p className="mt-1 text-sm text-[#9AA4B2]">
+                      <p className="mt-1 text-xs text-[#9AA4B2]">
                         {movie.Year}
                       </p>
+
+                      <p className="mt-2 truncate text-sm text-[#9AA4B2]">
+                        {movie.Genre || "Genre unavailable"}
+                      </p>
+
+                      {/* Add to Watchlist */}
+                      <div className="mt-3 flex justify-end">
+                        <button
+                          title="Add to Watchlist"
+                          aria-label={`Add ${movie.Title} to Watchlist`}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            addToWatchlist(movie);
+                          }}
+                          className="group/add flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FFC857] text-[#0B0D10] transition duration-200 hover:scale-110 hover:bg-[#eab447] hover:shadow-[0_0_15px_rgba(255,200,87,0.45)]"
+                        >
+                          <LuPlus size={20} />
+                        </button>
+                      </div>
                     </div>
-                    <button
-                      onClick={() => handleMovieSelect(movie.imdbID)}
-                      className="mt-3 w-full rounded-lg border border-[#29313A] px-3 py-2 text-sm font-semibold text-[#F4F5F7] transition hover:bg-[#1B2129]"
-                    >
-                      View Details
-                    </button>
-                    <button
-                      onClick={() => addToWatchlist(movie)}
-                      className="mt-3 w-full rounded-lg bg-[#FFC857] px-3 py-2 text-sm font-semibold text-[#0B0D10] transition hover:bg-[#eab447]"
-                    >
-                      Add to Watchlist
-                    </button>
                   </div>
                 ))}
               </div>

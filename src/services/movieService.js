@@ -1,4 +1,3 @@
-
 export async function searchMovies(searchTerm, page = 1) {
   const params = new URLSearchParams({
     s: searchTerm,
