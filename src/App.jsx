@@ -77,6 +77,7 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [activePage, setActivePage] = useState("discover");
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   async function handleSearch() {
     const query = searchTerm.trim();
@@ -151,10 +152,21 @@ function App() {
   return (
     <div className="min-h-screen bg-[#0B0D10] text-[#F4F5F7]">
       {/* SIDEBAR */}
-      <aside className="fixed left-0 top-0 hidden h-screen w-[220px] border-r border-[#29313A] bg-[#14181E] p-6 md:flex md:flex-col">
-        {/* LOGO */}
-        <div className="flex">
-          <div className="mb-12 ">
+
+      {/* SIDEBAR */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex h-screen w-[240px] flex-col border-r border-[#29313A] bg-[#14181E] p-5 transition-transform duration-300 ${
+          isSidebarOpen ? "translate-x-0" : "-translate-x-full"
+        } md:translate-x-0`}
+      >
+        {/* LOGO AND CLOSE BUTTON */}
+        <div className="relative mb-12 flex items-center gap-2">
+          <img
+            src={popcornIcon}
+            alt="POPCORN logo"
+            className="h-10 w-10 shrink-0 object-contain"
+          />
+          <div>
             <h1 className="text-2xl font-extrabold tracking-wide text-[#FFC857]">
               POP<span className="text-white">CORN.</span>
             </h1>
@@ -162,40 +174,54 @@ function App() {
               Discover. Save. Watch.
             </p>
           </div>
-          <div>
-            <img src={popcornIcon} alt="logoimg" />
-          </div>
+
+          {/* MOBILE CLOSE BUTTON */}
+          <button
+            onClick={() => setIsSidebarOpen(false)}
+            className="absolute -right-2 -top-3 rounded-lg p-1 text-[#9AA4B2] transition hover:bg-[#1B2129] hover:text-[#FFC857] md:hidden"
+            aria-label="Close sidebar"
+          >
+            <LuX size={22} />
+          </button>
         </div>
 
         {/* NAVIGATION */}
-        <nav className="flex flex-col gap-2">
-          {/* Discover button */}
+        <nav className="flex w-full flex-col gap-3">
+          {/* DISCOVER */}
           <button
-            onClick={() => setActivePage("discover")}
-            className={`flex items-center gap-3 rounded-lg px-4 py-3 text-left font-semibold transition ${
+            onClick={() => {
+              setActivePage("discover");
+              setIsSidebarOpen(false);
+            }}
+            className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition ${
               activePage === "discover"
                 ? "bg-[#FFC857] text-[#0B0D10]"
-                : "text-[#0AA4B2] hover:bg-[#1B2129] hover:text-white"
+                : "text-[#9AA4B2] hover:bg-[#1B2129] hover:text-white"
             }`}
           >
-            <LuCompass size={20} />
-            Discover
+            <LuCompass size={20} className="shrink-0" />
+            <span>Discover</span>
           </button>
 
+          {/* WATCHLIST */}
           <button
-            onClick={() => setActivePage("watchlist")}
-            className={`flex items-center justify-between rounded-lg px-4 py-3 text-left font-semibold transition ${
+            onClick={() => {
+              setActivePage("watchlist");
+              setIsSidebarOpen(false);
+            }}
+            className={`flex w-full items-center justify-between gap-2 rounded-xl px-4 py-3 text-left text-sm font-semibold transition ${
               activePage === "watchlist"
-                ? "bg-accent text-background"
-                : "text-muted hover:bg-background"
+                ? "bg-[#FFC857] text-[#0B0D10]"
+                : "text-[#9AA4B2] hover:bg-[#1B2129] hover:text-white"
             }`}
           >
-            <span className="flex items-center gap-3">
-              <LuBookmark size={20} />
-              My Watchlist
+            <span className="flex min-w-0 flex-1 items-center gap-3">
+              <LuBookmark size={20} className="shrink-0" />
+              <span className="truncate">My Watchlist</span>
             </span>
+
             <span
-              className={`rounded-full px-2 py-1 text-xs ${
+              className={`shrink-0 rounded-full px-2 py-1 text-xs ${
                 activePage === "watchlist"
                   ? "bg-[#0B0D10] text-[#FFC857]"
                   : "bg-[#29313A] text-[#FFC857]"
@@ -208,7 +234,9 @@ function App() {
 
         {/* SIDEBAR FOOTER */}
         <div className="mt-auto border-t border-[#29313A] pt-5">
-          <p className="text-xs text-[#9AA4B2]">YOUR PERSONAL MOVIE SPACE</p>
+          <p className="text-center text-[10px] tracking-widest text-[#9AA4B2]">
+            YOUR PERSONAL MOVIE SPACE
+          </p>
         </div>
       </aside>
 
@@ -216,7 +244,15 @@ function App() {
       <main className="min-h-screen md:ml-[220px]">
         {/* TOP HEADER */}
         <header className="flex h-[76px] items-center justify-between border-b border-[#29313A] px-6 md:px-10">
-          <div>
+          {/* MOBILE HAMBURGER BUTTON */}
+          <button
+            onClick={() => setIsSidebarOpen(true)}
+            className="mr-3 rounded-lg bg-[#14181E] p-2 text-[#FFC857] shadow-lg transition hover:bg-[#1B2129] md:hidden"
+            aria-label="Open sidebar"
+          >
+            <LuMenu size={24} />
+          </button>
+          <div className="flex flex-1 items-center">
             <p className="text-sm text-[#9AA4B2]">Welcome to POPCORN</p>
           </div>
 
@@ -292,69 +328,92 @@ function App() {
               <p className="py-10 text-center text-[#F17878]">{error}</p>
             ) : movies.length > 0 ? (
               <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-                {movies.map((movie) => (
-                  <div
-                    key={movie.imdbID}
-                    onClick={() => handleMovieSelect(movie.imdbID)}
-                    className="group cursor-pointer overflow-hidden rounded-xl bg-[#14181E] transition duration-300 hover:-translate-y-1 hover:bg-[#1B2129] hover:shadow-xl"
-                  >
-                    {/* Movie Poster */}
-                    <div className="relative">
-                      {movie.Poster && movie.Poster !== "N/A" ? (
-                        <img
-                          src={movie.Poster}
-                          alt={`${movie.Title} poster`}
-                          className="aspect-[2/3] w-full object-cover"
-                        />
-                      ) : (
-                        <div className="flex aspect-[2/3] items-center justify-center bg-[#1B2129]">
-                          <LuFilm size={40} className="text-[#9AA4B2]" />
+                {movies.map((movie) => {
+                  const isSaved = watchlist.some(
+                    (savedMovie) => savedMovie.imdbID === movie.imdbID,
+                  );
+
+                  return (
+                    <div
+                      key={movie.imdbID}
+                      onClick={() => handleMovieSelect(movie.imdbID)}
+                      className="group cursor-pointer overflow-hidden rounded-xl bg-[#14181E] transition duration-300 hover:-translate-y-1 hover:bg-[#1B2129] hover:shadow-xl"
+                    >
+                      {/* Movie Poster */}
+                      <div className="relative">
+                        {movie.Poster && movie.Poster !== "N/A" ? (
+                          <img
+                            src={movie.Poster}
+                            alt={`${movie.Title} poster`}
+                            className="aspect-[2/3] w-full object-cover"
+                          />
+                        ) : (
+                          <div className="flex aspect-[2/3] items-center justify-center bg-[#1B2129]">
+                            <LuFilm size={40} className="text-[#9AA4B2]" />
+                          </div>
+                        )}
+
+                        {/* IMDb Rating */}
+                        <div className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-[#0B0D10]/90 px-3 py-1.5">
+                          <LuStar size={14} className="text-[#FFC857]" />
+
+                          <span className="text-xs font-bold text-white">
+                            {movie.imdbRating && movie.imdbRating !== "N/A"
+                              ? movie.imdbRating
+                              : "N/A"}
+                          </span>
                         </div>
-                      )}
+                      </div>
 
-                      {/* IMDb Rating */}
-                      <div className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-[#0B0D10]/90 px-3 py-1.5">
-                        <LuStar size={14} className="text-[#FFC857]" />
+                      {/* Movie Information */}
+                      <div className="p-3">
+                        <h3 className="truncate text-base font-bold text-[#F4F5F7] group-hover:text-[#FFC857]">
+                          {movie.Title}
+                        </h3>
 
-                        <span className="text-xs font-bold text-white">
-                          {movie.imdbRating && movie.imdbRating !== "N/A"
-                            ? movie.imdbRating
-                            : "N/A"}
-                        </span>
+                        <p className="mt-1 text-xs text-[#9AA4B2]">
+                          {movie.Year}
+                        </p>
+
+                        <p className="mt-2 truncate text-sm text-[#9AA4B2]">
+                          {movie.Genre || "Genre unavailable"}
+                        </p>
+
+                        {/* Add to Watchlist */}
+                        <div className="mt-3 flex justify-end">
+                          <button
+                            title={
+                              isSaved
+                                ? "Already in Watchlist"
+                                : "Add to Watchlist"
+                            }
+                            aria-label={
+                              isSaved
+                                ? `${movie.Title} is already in your Watchlist`
+                                : `Add ${movie.Title} to Watchlist`
+                            }
+                            disabled={isSaved}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              addToWatchlist(movie);
+                            }}
+                            className={`group/add flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white transition duration-200 ${
+                              isSaved
+                                ? "cursor-default bg-green-600"
+                                : "bg-[#FFC857] text-[#0B0D10] hover:scale-110 hover:bg-[#eab447] hover:shadow-[0_0_15px_rgba(255,200,87,0.45)]"
+                            }`}
+                          >
+                            {isSaved ? (
+                              <LuCircleCheck size={20} />
+                            ) : (
+                              <LuPlus size={20} />
+                            )}
+                          </button>
+                        </div>
                       </div>
                     </div>
-
-                    {/* Movie Information */}
-                    <div className="p-3">
-                      <h3 className="truncate text-base font-bold text-[#F4F5F7] group-hover:text-[#FFC857]">
-                        {movie.Title}
-                      </h3>
-
-                      <p className="mt-1 text-xs text-[#9AA4B2]">
-                        {movie.Year}
-                      </p>
-
-                      <p className="mt-2 truncate text-sm text-[#9AA4B2]">
-                        {movie.Genre || "Genre unavailable"}
-                      </p>
-
-                      {/* Add to Watchlist */}
-                      <div className="mt-3 flex justify-end">
-                        <button
-                          title="Add to Watchlist"
-                          aria-label={`Add ${movie.Title} to Watchlist`}
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            addToWatchlist(movie);
-                          }}
-                          className="group/add flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FFC857] text-[#0B0D10] transition duration-200 hover:scale-110 hover:bg-[#eab447] hover:shadow-[0_0_15px_rgba(255,200,87,0.45)]"
-                        >
-                          <LuPlus size={20} />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             ) : (
               <p className="py-10 text-center text-[#9AA4B2]">
