@@ -22,8 +22,15 @@ function App() {
 
   const [movies, setMovies] = useState([]);
   const [selectedMovie, setSelectedMovie] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalResults, setTotalResults] = useState(0);
+  const totalPages = Math.ceil(totalResults / 10);
   const [detailsIsLoading, setDetailsIsLoading] = useState(false);
   const [detailsError, setDetailsError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [activePage, setActivePage] = useState("discover");
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [watchlist, setWatchlist] = useState(() => {
     try {
       const savedWatchlist = localStorage.getItem("watchlist");
@@ -74,12 +81,7 @@ function App() {
     localStorage.setItem("watchlist", JSON.stringify(watchlist));
   }, [watchlist]);
 
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [activePage, setActivePage] = useState("discover");
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-
-  async function handleSearch() {
+  async function handleSearch(page = 1) {
     const query = searchTerm.trim();
 
     if (!query) {
@@ -92,12 +94,16 @@ function App() {
       setLoading(true);
       setError("");
       setMovies([]);
+      setCurrentPage(page);
 
       // First, search for movies
-      const results = await searchMovies(query);
+      const results = await searchMovies(query, page);
+
+      setTotalResults(Number(results.totalResults) || 0);
 
       if (!results.Search || results.Search.length === 0) {
         setMovies([]);
+        setTotalResults(0);
         setError("No movies found. Try another title.");
         return;
       }
@@ -327,94 +333,119 @@ function App() {
             ) : error ? (
               <p className="py-10 text-center text-[#F17878]">{error}</p>
             ) : movies.length > 0 ? (
-              <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-                {movies.map((movie) => {
-                  const isSaved = watchlist.some(
-                    (savedMovie) => savedMovie.imdbID === movie.imdbID,
-                  );
+              <>
+                <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                  {movies.map((movie) => {
+                    const isSaved = watchlist.some(
+                      (savedMovie) => savedMovie.imdbID === movie.imdbID,
+                    );
 
-                  return (
-                    <div
-                      key={movie.imdbID}
-                      onClick={() => handleMovieSelect(movie.imdbID)}
-                      className="group cursor-pointer overflow-hidden rounded-xl bg-[#14181E] transition duration-300 hover:-translate-y-1 hover:bg-[#1B2129] hover:shadow-xl"
-                    >
-                      {/* Movie Poster */}
-                      <div className="relative">
-                        {movie.Poster && movie.Poster !== "N/A" ? (
-                          <img
-                            src={movie.Poster}
-                            alt={`${movie.Title} poster`}
-                            className="aspect-[2/3] w-full object-cover"
-                          />
-                        ) : (
-                          <div className="flex aspect-[2/3] items-center justify-center bg-[#1B2129]">
-                            <LuFilm size={40} className="text-[#9AA4B2]" />
+                    return (
+                      <div
+                        key={movie.imdbID}
+                        onClick={() => handleMovieSelect(movie.imdbID)}
+                        className="group cursor-pointer overflow-hidden rounded-xl bg-[#14181E] transition duration-300 hover:-translate-y-1 hover:bg-[#1B2129] hover:shadow-xl"
+                      >
+                        {/* Movie Poster */}
+                        <div className="relative">
+                          {movie.Poster && movie.Poster !== "N/A" ? (
+                            <img
+                              src={movie.Poster}
+                              alt={`${movie.Title} poster`}
+                              className="aspect-[2/3] w-full object-cover"
+                            />
+                          ) : (
+                            <div className="flex aspect-[2/3] items-center justify-center bg-[#1B2129]">
+                              <LuFilm size={40} className="text-[#9AA4B2]" />
+                            </div>
+                          )}
+
+                          {/* IMDb Rating */}
+                          <div className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-[#0B0D10]/90 px-3 py-1.5">
+                            <LuStar size={14} className="text-[#FFC857]" />
+
+                            <span className="text-xs font-bold text-white">
+                              {movie.imdbRating && movie.imdbRating !== "N/A"
+                                ? movie.imdbRating
+                                : "N/A"}
+                            </span>
                           </div>
-                        )}
+                        </div>
 
-                        {/* IMDb Rating */}
-                        <div className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-[#0B0D10]/90 px-3 py-1.5">
-                          <LuStar size={14} className="text-[#FFC857]" />
+                        {/* Movie Information */}
+                        <div className="p-3">
+                          <h3 className="truncate text-base font-bold text-[#F4F5F7] group-hover:text-[#FFC857]">
+                            {movie.Title}
+                          </h3>
 
-                          <span className="text-xs font-bold text-white">
-                            {movie.imdbRating && movie.imdbRating !== "N/A"
-                              ? movie.imdbRating
-                              : "N/A"}
-                          </span>
+                          <p className="mt-1 text-xs text-[#9AA4B2]">
+                            {movie.Year}
+                          </p>
+
+                          <p className="mt-2 truncate text-sm text-[#9AA4B2]">
+                            {movie.Genre || "Genre unavailable"}
+                          </p>
+
+                          {/* Add to Watchlist */}
+                          <div className="mt-3 flex justify-end">
+                            <button
+                              title={
+                                isSaved
+                                  ? "Already in Watchlist"
+                                  : "Add to Watchlist"
+                              }
+                              aria-label={
+                                isSaved
+                                  ? `${movie.Title} is already in your Watchlist`
+                                  : `Add ${movie.Title} to Watchlist`
+                              }
+                              disabled={isSaved}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                addToWatchlist(movie);
+                              }}
+                              className={`group/add flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white transition duration-200 ${
+                                isSaved
+                                  ? "cursor-default bg-green-600"
+                                  : "bg-[#FFC857] text-[#0B0D10] hover:scale-110 hover:bg-[#eab447] hover:shadow-[0_0_15px_rgba(255,200,87,0.45)]"
+                              }`}
+                            >
+                              {isSaved ? (
+                                <LuCircleCheck size={20} />
+                              ) : (
+                                <LuPlus size={20} />
+                              )}
+                            </button>
+                          </div>
                         </div>
                       </div>
+                    );
+                  })}
+                </div>
+                {totalPages > 1 && (
+                  <div className="mt-10 flex items-center justify-center gap-6">
+                    <button
+                      onClick={() => handleSearch(currentPage - 1)}
+                      disabled={currentPage === 1}
+                      className="rounded-lg border border-[#303A49] px-4 py-2 text-sm text-white transition hover:bg-[#303A49] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Previous
+                    </button>
 
-                      {/* Movie Information */}
-                      <div className="p-3">
-                        <h3 className="truncate text-base font-bold text-[#F4F5F7] group-hover:text-[#FFC857]">
-                          {movie.Title}
-                        </h3>
+                    <span className="text-sm text-muted">
+                      Page {currentPage} of {totalPages}
+                    </span>
 
-                        <p className="mt-1 text-xs text-[#9AA4B2]">
-                          {movie.Year}
-                        </p>
-
-                        <p className="mt-2 truncate text-sm text-[#9AA4B2]">
-                          {movie.Genre || "Genre unavailable"}
-                        </p>
-
-                        {/* Add to Watchlist */}
-                        <div className="mt-3 flex justify-end">
-                          <button
-                            title={
-                              isSaved
-                                ? "Already in Watchlist"
-                                : "Add to Watchlist"
-                            }
-                            aria-label={
-                              isSaved
-                                ? `${movie.Title} is already in your Watchlist`
-                                : `Add ${movie.Title} to Watchlist`
-                            }
-                            disabled={isSaved}
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              addToWatchlist(movie);
-                            }}
-                            className={`group/add flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white transition duration-200 ${
-                              isSaved
-                                ? "cursor-default bg-green-600"
-                                : "bg-[#FFC857] text-[#0B0D10] hover:scale-110 hover:bg-[#eab447] hover:shadow-[0_0_15px_rgba(255,200,87,0.45)]"
-                            }`}
-                          >
-                            {isSaved ? (
-                              <LuCircleCheck size={20} />
-                            ) : (
-                              <LuPlus size={20} />
-                            )}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+                    <button
+                      onClick={() => handleSearch(currentPage + 1)}
+                      disabled={currentPage === totalPages}
+                      className="rounded-lg border border-[#303A49] px-4 py-2 text-sm text-white transition hover:bg-[#303A49] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Next
+                    </button>
+                  </div>
+                )}
+              </>
             ) : (
               <p className="py-10 text-center text-[#9AA4B2]">
                 Search for a movie to discover something to watch.
