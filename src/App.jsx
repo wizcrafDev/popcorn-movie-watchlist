@@ -306,8 +306,8 @@ function App() {
               />
 
               <button
-                onClick={handleSearch}
-                className="rounded-lg bg-[ffc857] px-5 py-2 text-2 text-sm font-semibold text-[0B0D10] transition hover:bg-[#f5b93d]"
+                onClick={handleSearch(1)}
+                className="rounded-lg bg-[#ffc857] px-5 py-2 text-2 text-sm font-semibold text-[#0B0D10] transition hover:bg-[#f5b93d]"
               >
                 Search
               </button>
